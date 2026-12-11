@@ -1,6 +1,7 @@
 package org.szakdoga_parkolo_foglalo.dto.input;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,6 @@ public class ReservationRequest {
 
     private LocalDateTime startTime;
 
-    @NotEmpty
+    @NotNull
     private LocalDateTime endTime;
 }

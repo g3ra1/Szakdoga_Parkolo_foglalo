@@ -1,5 +1,7 @@
 package org.szakdoga_parkolo_foglalo.serviceImpl;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.szakdoga_parkolo_foglalo.dto.output.ReservationOutputDTO;
 import org.szakdoga_parkolo_foglalo.mapper.ReservationMapper;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +57,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "reservations", key = "#parkingCode")
     public void setParkingCancellation(String parkingCode) {
         Reservation reservation = reservationRepository.findByParkingCode(parkingCode)
                 .orElseThrow(() -> new IllegalArgumentException("Nem található parkolás ezzel a kóddal: " + parkingCode));
@@ -70,10 +73,19 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "reservations", key = "#parkingCode")
     public String extendReservation(String parkingCode, LocalDateTime newEndTime) {
+
+        if (newEndTime == null) {
+            throw new IllegalArgumentException("Az új befejező időpont nem lehet null!");
+        }
 
         Reservation reservation = reservationRepository.findByParkingCode(parkingCode)
                 .orElseThrow(() -> new IllegalArgumentException("Érvénytelen lemondási kód: " + parkingCode));
+
+        if (reservation.getEndTime() == null) {
+            throw new IllegalArgumentException("A foglalásnak nincs befejező időpontja!");
+        }
 
         if (reservation.getEndTime().isBefore(LocalDateTime.now())) {
             throw new IllegalStateException("Ez a foglalás már lejárt, nem hosszabbítható meg!");
@@ -90,12 +102,13 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    @Cacheable(value = "reservations", key = "#parkingCode")
     public ReservationOutputDTO getParking(String parkingCode) {
         Reservation reservation = reservationRepository.findByParkingCode(parkingCode)
                 .orElseThrow(() -> new IllegalArgumentException("Nem található parkolás ezzel a kóddal: " + parkingCode));
-        reservation.getParkingSpot().getId();
         return reservationMapper.toDto(reservation);
     }
+
 
     @Override
     public List<ReservationOutputDTO> getAllReservation(){

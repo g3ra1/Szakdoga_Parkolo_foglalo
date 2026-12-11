@@ -1,11 +1,14 @@
 package org.szakdoga_parkolo_foglalo.mapper;
 
-import org.szakdoga_parkolo_foglalo.dto.input.ReservationRequest;
-import org.szakdoga_parkolo_foglalo.dto.output.ReservationOutputDTO;
-import org.szakdoga_parkolo_foglalo.entity.Reservation;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
+import org.szakdoga_parkolo_foglalo.dto.input.ReservationRequest;
+import org.szakdoga_parkolo_foglalo.dto.output.ReservationOutputDTO;
+import org.szakdoga_parkolo_foglalo.entity.Reservation;
+
+
+
 
 @Mapper(componentModel = "spring")
 public abstract class ReservationMapper {
@@ -19,7 +22,7 @@ public abstract class ReservationMapper {
     );
 
     @AfterMapping
-    protected void setParkingId(
+    protected void setParkingDetails(
             Reservation reservation,
             @MappingTarget ReservationOutputDTO reservationOutputDTO
     ) {

@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class ReservationOutputDTO {
     private Long parkingSpotId;
+    private String parkingCode;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String numberPlate;
